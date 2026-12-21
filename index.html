@@ -104,62 +104,6 @@
     }
     #mudo svg { width: 22px; height: 22px; display: block; margin: auto; }
 
-    /* Fundo: bichinhos desenhados pulando e passeando. Também são achatados a cada nível. */
-    #fundo {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .passeio {
-      position: absolute;
-      animation: passeio var(--vel) ease-in-out var(--atraso) infinite alternate;
-    }
-    .pulo {
-      opacity: 0.55;
-      transform-origin: 50% 100%;
-      animation: pulo var(--dur) ease-in-out var(--atraso) infinite;
-    }
-    .ico {
-      display: block;
-      width: var(--tam);
-      height: var(--tam);
-      transform-origin: 50% 100%;
-      transform: scale(var(--sx, 1), var(--sy, 1));
-      transition: transform 0.4s cubic-bezier(.3, 1.5, .5, 1);
-    }
-    .ico svg {
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-      animation: bamba var(--bamba) ease-in-out infinite alternate;
-    }
-    .pupila {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: olha 1.3s ease-in-out infinite alternate;
-    }
-    @keyframes passeio {
-      from { transform: translateX(0); }
-      to   { transform: translateX(var(--vai)); }
-    }
-    @keyframes pulo {
-      0%   { transform: translateY(0) scale(1.2, 0.8); }
-      15%  { transform: translateY(calc(var(--h) * -0.6)) scale(0.92, 1.1); }
-      50%  { transform: translateY(calc(var(--h) * -1)) scale(1, 1); }
-      85%  { transform: translateY(calc(var(--h) * -0.6)) scale(0.95, 1.05); }
-      100% { transform: translateY(0) scale(1.2, 0.8); }
-    }
-    @keyframes bamba {
-      from { transform: rotate(-12deg); }
-      to   { transform: rotate(12deg); }
-    }
-    @keyframes olha {
-      from { transform: translate(-1.6px, 0.6px); }
-      to   { transform: translate(1.6px, -0.8px); }
-    }
-
     /* Onomatopeias de gibi */
     .gibi {
       position: fixed;
@@ -262,7 +206,6 @@
   </style>
 </head>
 <body>
-  <div id="fundo" aria-hidden="true"></div>
   <button id="mudo" type="button" aria-label="Som ligado" title="Som"></button>
   <button id="favicon" type="button" aria-label="Favicon" title="favicon"><img src="apple-touch-icon.png" alt=""></button>
   <main>
@@ -285,25 +228,25 @@
     const MIN_ALTURA = 0.1; // altura da foto no nível máximo (10% da original)
     const FRASES = [
       'toque pra zipar. vai por mim',
-      'zzzip. foi só o começo',
-      'a foto já tá reclamando',
-      'ninguém perguntou se doía',
-      'respira fundo (não dá)',
-      'metade. a outra metade tá chorando',
-      'já cabe numa gaveta de meia',
-      'cabe até dentro de outro zip',
-      'virou meme de 2009',
-      'mais um e vira lasanha',
-      'compactado. você achatou um cara'
+      'zzzip. você já perdeu dois dedos de altura',
+      'tá ficando baixinho',
+      'nível pessoa pequena',
+      'agora só alcança a maçaneta',
+      'metade do caminho. já passa por baixo da porta',
+      'precisa de banquinho pra aparecer na foto',
+      'versão de bolso, edição de colecionador',
+      'o chão virou teto pra você',
+      'cuidado pra ninguém te pisar',
+      'compactado. oficialmente um anão de jardim'
     ];
-    const GIBIS = ['SQUISH!', 'ZZZIP!', 'PLOFT!', 'NHECK!', 'AI!', 'CRUNCH', 'BLÉ!', 'ESPREME!', 'PLIM'];
+    const GIBIS = ['SQUISH!', 'ZZZIP!', 'MINI!', 'PLOFT!', 'BAIXINHO!', 'AI!', 'PEQUENINO!', 'PLIM'];
     const CORES = ['#ffd23f', '#ff6b6b', '#6bd6ff', '#9bff6b', '#ff9bf0'];
     const FRASES_OVO = [
       'ele só queria ficar na aba do navegador',
-      '32 pixels de pura elegância',
-      'terno comprado só pra aparecer num ícone minúsculo',
-      'contrato assinado em .zip',
-      'cliente nenhum resiste a esse terno',
+      '32 pixels, até o ícone é baixinho',
+      'terno tamanho PP, ajustado sob medida',
+      'cliente nenhum resiste a esse terno de bolso',
+      'ele também já foi zipado',
       'não toca de novo, ele já tá todo amassado'
     ];
 
@@ -312,7 +255,6 @@
     const botao = document.getElementById('zip');
     const botaoMudo = document.getElementById('mudo');
     const botaoFavicon = document.getElementById('favicon');
-    const fundo = document.getElementById('fundo');
     const ovo = document.getElementById('ovo');
     const ovoImg = document.getElementById('ovoImg');
     const ovoTxt = document.getElementById('ovoTxt');
@@ -454,93 +396,9 @@
       if (!mudo) tocar(apito);
     });
 
-    // ---------- Bichinhos do fundo (desenhos próprios) ----------
-
-    function olhos(x1, y1, x2, y2, r) {
-      function um(x, y) {
-        return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" stroke="#222" stroke-width="1.4"/>' +
-          '<circle class="pupila" cx="' + x + '" cy="' + y + '" r="' + (r * 0.45) + '" fill="#111"/>';
-      }
-      return um(x1, y1) + um(x2, y2);
-    }
-
-    const BICHOS = [
-      // pasta com zíper
-      function () {
-        return '<path d="M4 14a3 3 0 0 1 3-3h9l3 4h14a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#f2c14e" stroke="#6b4c0e" stroke-width="2"/>' +
-          '<path d="M20 15v21" stroke="#6b4c0e" stroke-width="2.4" stroke-dasharray="2 2"/>' +
-          olhos(13.5, 24, 26.5, 24, 4.6) +
-          '<path d="M14 31q6 5 12 0" fill="#7a1f1f" stroke="#6b4c0e" stroke-width="1.8" stroke-linecap="round"/>';
-      },
-      // disquete
-      function () {
-        return '<path d="M5 5h26l4 4v26H5z" fill="#4a7bd0" stroke="#1c3566" stroke-width="2"/>' +
-          '<rect x="12" y="5" width="14" height="9" fill="#cfd6e4" stroke="#1c3566" stroke-width="1.5"/>' +
-          '<rect x="9" y="20" width="22" height="15" fill="#f5f5f0" stroke="#1c3566" stroke-width="1.5"/>' +
-          olhos(16, 26, 24, 26, 3.6) +
-          '<path d="M15 31h10v2.5a5 3 0 0 1-10 0z" fill="#e0527a" stroke="#1c3566" stroke-width="1.2"/>';
-      },
-      // meia
-      function () {
-        return '<path d="M13 4h13v16l9 7c2.4 2 2.4 6 0 8s-6 1.6-8.4-.4L13 24z" fill="#ececec" stroke="#555" stroke-width="2"/>' +
-          '<path d="M13 4h13v6H13z" fill="#d94f4f" stroke="#555" stroke-width="2"/>' +
-          olhos(16.5, 16, 22.5, 16, 3.4) +
-          '<ellipse cx="19.5" cy="22.5" rx="2.6" ry="3.2" fill="#4a1c1c"/>';
-      },
-      // clipe de papel
-      function () {
-        return '<path d="M11 33V13a8 8 0 0 1 16 0v18a4.5 4.5 0 0 1-9 0V15" fill="none" stroke="#8d97a3" stroke-width="3.2" stroke-linecap="round"/>' +
-          olhos(15, 11, 23, 11, 3.4) +
-          '<path d="M16 17q3 3 6 0" fill="none" stroke="#222" stroke-width="1.6" stroke-linecap="round"/>';
-      },
-      // sanduíche
-      function () {
-        return '<path d="M5 19a15 11 0 0 1 30 0z" fill="#e3a857" stroke="#7d5217" stroke-width="2"/>' +
-          '<path d="M4 21q4 4 8 0t8 0 8 0 8 0" fill="none" stroke="#62b04f" stroke-width="3.4" stroke-linecap="round"/>' +
-          '<rect x="6" y="25" width="28" height="5" rx="2" fill="#7a4a2a"/>' +
-          '<path d="M6 32h28a4 4 0 0 1-4 5H10a4 4 0 0 1-4-5z" fill="#e3a857" stroke="#7d5217" stroke-width="2"/>' +
-          olhos(15, 14, 25, 14, 3.8) +
-          '<path d="M17 18q3 2 6 0" fill="none" stroke="#7d5217" stroke-width="1.6" stroke-linecap="round"/>';
-      },
-      // caixa de papelão
-      function () {
-        return '<rect x="5" y="10" width="30" height="26" fill="#c99a5b" stroke="#6b4a1f" stroke-width="2"/>' +
-          '<rect x="17" y="10" width="6" height="26" fill="#e8d9b5"/>' +
-          olhos(12.5, 21, 27.5, 21, 4.4) +
-          '<ellipse cx="20" cy="31" rx="3.4" ry="3.8" fill="#4a2a0a"/>';
-      }
-    ];
+    // ---------- Utilidades ----------
 
     function aleatorio(min, max) { return min + Math.random() * (max - min); }
-
-    function montarFundo() {
-      const total = 14;
-      for (let i = 0; i < total; i++) {
-        const passeio = document.createElement('div');
-        passeio.className = 'passeio';
-        passeio.style.left = aleatorio(0, 85).toFixed(1) + '%';
-        passeio.style.top = aleatorio(4, 88).toFixed(1) + '%';
-        passeio.style.setProperty('--vel', aleatorio(9, 22).toFixed(1) + 's');
-        passeio.style.setProperty('--vai', (Math.random() < 0.5 ? -1 : 1) * aleatorio(15, 55).toFixed(0) + 'vw');
-        passeio.style.setProperty('--atraso', '-' + aleatorio(0, 8).toFixed(2) + 's');
-
-        const pulo = document.createElement('div');
-        pulo.className = 'pulo';
-        pulo.style.setProperty('--dur', aleatorio(1.1, 2.6).toFixed(2) + 's');
-        pulo.style.setProperty('--atraso', '-' + aleatorio(0, 3).toFixed(2) + 's');
-        pulo.style.setProperty('--h', aleatorio(14, 38).toFixed(0) + 'px');
-
-        const ico = document.createElement('span');
-        ico.className = 'ico';
-        ico.style.setProperty('--tam', aleatorio(30, 46).toFixed(0) + 'px');
-        ico.style.setProperty('--bamba', aleatorio(0.5, 1.2).toFixed(2) + 's');
-        ico.innerHTML = '<svg viewBox="0 0 40 40">' + BICHOS[i % BICHOS.length]() + '</svg>';
-
-        pulo.appendChild(ico);
-        passeio.appendChild(pulo);
-        fundo.appendChild(passeio);
-      }
-    }
 
     // Onomatopeias de gibi que saem da foto a cada aperto.
     function gibi() {
@@ -572,13 +430,10 @@
     function renderizar() {
       // A foto só é achatada na vertical e se alarga um pouco para os lados,
       // como se estivesse sendo espremida. Sem reduzir a escala geral.
-      // Os bichinhos do fundo usam exatamente o mesmo achatamento.
       const t = nivel / NIVEIS;
       const altura = 1 - t * (1 - MIN_ALTURA);
       const largura = 1 + t * 0.12;
       foto.style.transform = 'scale(' + largura.toFixed(3) + ', ' + altura.toFixed(3) + ')';
-      document.documentElement.style.setProperty('--sx', largura.toFixed(3));
-      document.documentElement.style.setProperty('--sy', altura.toFixed(3));
       info.textContent = nivel === 0 ? FRASES[0] : 'nível ' + nivel + '/' + NIVEIS + ' · ' + FRASES[nivel];
       botao.textContent = nivel === NIVEIS ? 'descompactar' : 'zipar';
     }
@@ -654,7 +509,6 @@
     ovo.addEventListener('click', fecharOvo);
     ovoImg.addEventListener('click', amassarFavicon);
 
-    montarFundo();
     atualizarMudo();
     renderizar();
   </script>

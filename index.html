@@ -104,21 +104,6 @@
     }
     #mudo svg { width: 22px; height: 22px; display: block; margin: auto; }
 
-    /* Onomatopeias de gibi */
-    .gibi {
-      position: fixed;
-      z-index: 4;
-      pointer-events: none;
-      font-family: Impact, "Arial Black", system-ui, sans-serif;
-      font-weight: 900;
-      letter-spacing: 1px;
-      color: var(--cor, #ffd23f);
-      -webkit-text-stroke: 3px #111;
-      paint-order: stroke fill;
-      text-shadow: 3px 3px 0 #111;
-      white-space: nowrap;
-    }
-
     /* Easter egg: o favicon */
     #favicon {
       position: fixed;
@@ -228,22 +213,20 @@
     const MIN_ALTURA = 0.1; // altura da foto no nível máximo (10% da original)
     const FRASES = [
       'toque pra zipar. vai por mim',
-      'zzzip. você já perdeu dois dedos de altura',
-      'tá ficando baixinho',
-      'nível pessoa pequena',
-      'agora só alcança a maçaneta',
-      'metade do caminho. já passa por baixo da porta',
-      'precisa de banquinho pra aparecer na foto',
-      'versão de bolso, edição de colecionador',
-      'o chão virou teto pra você',
-      'cuidado pra ninguém te pisar',
-      'compactado. oficialmente um anão de jardim'
+      'zzzip. você já é um tampinha',
+      'virando toquinho',
+      'nível pingo de gente',
+      'agora cabe no porta-copos',
+      'meia-porção confirmada',
+      'um palmo de gente',
+      'versão bibelô, edição de colecionador',
+      'toquinho de nascença',
+      'cuidado pra ninguém tropeçar em você',
+      'compactado. oficialmente um toquinho'
     ];
-    const GIBIS = ['SQUISH!', 'ZZZIP!', 'MINI!', 'PLOFT!', 'BAIXINHO!', 'AI!', 'PEQUENINO!', 'PLIM'];
-    const CORES = ['#ffd23f', '#ff6b6b', '#6bd6ff', '#9bff6b', '#ff9bf0'];
     const FRASES_OVO = [
       'ele só queria ficar na aba do navegador',
-      '32 pixels, até o ícone é baixinho',
+      '32 pixels, até o ícone é toquinho',
       'terno tamanho PP, ajustado sob medida',
       'cliente nenhum resiste a esse terno de bolso',
       'ele também já foi zipado',
@@ -334,13 +317,61 @@
       tom(ac, out, t0 + 0.09, { tipo: 'sine', f0: base * 2.4, f1: base * 1.3, dur: 0.07, vol: 0.12 });
     }
 
+    // Apito de deslizar (slide whistle), subindo ou descendo.
+    function deslizante(ac, out, t0, subindo) {
+      tom(ac, out, t0, {
+        tipo: 'sine',
+        f0: subindo ? 350 : 1900,
+        f1: subindo ? 1900 : 350,
+        dur: 0.4,
+        vol: 0.18,
+        vib: 7,
+        vibProf: 18
+      });
+    }
+
+    // Boing de mola.
+    function boing(ac, out, t0) {
+      tom(ac, out, t0, { tipo: 'sine', f0: 420, f1: 110, dur: 0.5, vol: 0.3, vib: 22, vibProf: 55 });
+      tom(ac, out, t0, { tipo: 'triangle', f0: 840, f1: 220, dur: 0.35, vol: 0.06, vib: 22, vibProf: 90 });
+    }
+
+    // Bonk de martelinho de desenho animado.
+    function bonk(ac, out, t0) {
+      tom(ac, out, t0, { tipo: 'triangle', f0: 280, f1: 85, dur: 0.15, vol: 0.4 });
+      clique(ac, out, t0, 900, 0.8);
+    }
+
     // Buzina de palhaço: pó-póóó.
     function buzina(ac, out, t0) {
       tom(ac, out, t0, { tipo: 'sawtooth', f0: 230, f1: 215, dur: 0.14, vol: 0.09, vib: 30, vibProf: 6 });
       tom(ac, out, t0 + 0.2, { tipo: 'sawtooth', f0: 190, f1: 150, dur: 0.38, vol: 0.09, vib: 30, vibProf: 6 });
     }
 
-    // Compactando: zíper acelerando, chiado de borracha apertada e apito.
+    // Trombone triste: uó, uó, uó, uóóóó.
+    function trombone(ac, out, t0) {
+      [[233, 0.22], [220, 0.22], [208, 0.22], [196, 0.7]].forEach(function (n, i) {
+        const inicio = t0 + i * 0.26;
+        const ultimo = i === 3;
+        tom(ac, out, inicio, {
+          tipo: 'sawtooth',
+          f0: n[0],
+          f1: ultimo ? n[0] * 0.8 : n[0] * 0.97,
+          dur: n[1],
+          vol: 0.07,
+          vib: ultimo ? 6 : 0,
+          vibProf: ultimo ? 8 : 0
+        });
+      });
+    }
+
+    // Um barulho bobo qualquer, para o easter egg.
+    function bobagem(ac, out, t0) {
+      const fns = [apito, boing, bonk, function (a, o, t) { deslizante(a, o, t, Math.random() < 0.5); }];
+      fns[Math.floor(Math.random() * fns.length)](ac, out, t0);
+    }
+
+    // Compactando: zíper acelerando, chiado de borracha apertada e um efeito bobo que muda a cada nível.
     function somZip(ac, out, t0, lvl) {
       const dentes = 6 + lvl;
       for (let i = 0; i < dentes; i++) {
@@ -349,21 +380,26 @@
       }
       tom(ac, out, t0, { tipo: 'triangle', f0: 420 + lvl * 55, f1: 900 + lvl * 90, dur: 0.28, vol: 0.14, vib: 16, vibProf: 25 });
       tom(ac, out, t0 + 0.18, { tipo: 'sine', f0: 180, f1: 90, dur: 0.16, vol: 0.2 });
-      if (lvl % 2 === 1) apito(ac, out, t0 + 0.3);
+      const bobo = lvl % 3;
+      if (bobo === 0) deslizante(ac, out, t0 + 0.3, false);
+      else if (bobo === 1) apito(ac, out, t0 + 0.3);
+      else { bonk(ac, out, t0 + 0.3); boing(ac, out, t0 + 0.4); }
     }
 
-    // Último nível: estouro de rolha e buzina.
+    // Último nível: estouro de rolha, buzina e trombone triste.
     function somCompactado(ac, out, t0) {
       t0 += 0.3; // depois do zíper
       tom(ac, out, t0, { tipo: 'sine', f0: 700, f1: 120, dur: 0.12, vol: 0.4 });
       buzina(ac, out, t0 + 0.15);
+      trombone(ac, out, t0 + 0.8);
     }
 
-    // Descompactando: mola esticando (sproing) e pop no final.
+    // Descompactando: mola esticando (sproing), apito subindo e pop no final.
     function somMola(ac, out, t0) {
       tom(ac, out, t0, { tipo: 'sine', f0: 160, f1: 700, dur: 0.42, vol: 0.3, vib: 22, vibProf: 90 });
       tom(ac, out, t0 + 0.4, { tipo: 'sine', f0: 700, f1: 260, dur: 0.22, vol: 0.25, vib: 18, vibProf: 60 });
-      tom(ac, out, t0 + 0.62, { tipo: 'sine', f0: 900, f1: 150, dur: 0.1, vol: 0.35 });
+      deslizante(ac, out, t0 + 0.55, true);
+      tom(ac, out, t0 + 0.95, { tipo: 'sine', f0: 900, f1: 150, dur: 0.1, vol: 0.35 });
     }
 
     // Easter egg: fanfarra e buzina.
@@ -393,37 +429,12 @@
       mudo = !mudo;
       try { localStorage.setItem('albq-mudo', mudo ? '1' : '0'); } catch (err) {}
       atualizarMudo();
-      if (!mudo) tocar(apito);
+      if (!mudo) tocar(bobagem);
     });
 
     // ---------- Utilidades ----------
 
     function aleatorio(min, max) { return min + Math.random() * (max - min); }
-
-    // Onomatopeias de gibi que saem da foto a cada aperto.
-    function gibi() {
-      if (reduzMovimento || !foto.animate) return;
-      const r = foto.getBoundingClientRect();
-      for (let i = 0; i < 2; i++) {
-        const el = document.createElement('div');
-        el.className = 'gibi';
-        el.textContent = GIBIS[Math.floor(Math.random() * GIBIS.length)];
-        el.style.setProperty('--cor', CORES[Math.floor(Math.random() * CORES.length)]);
-        el.style.fontSize = aleatorio(22, 40).toFixed(0) + 'px';
-        el.style.left = aleatorio(Math.max(0, r.left - 20), Math.max(40, r.right - 80)).toFixed(0) + 'px';
-        el.style.top = (r.top + r.height / 2 + aleatorio(-r.height * 0.4, r.height * 0.3)).toFixed(0) + 'px';
-        document.body.appendChild(el);
-        const giro = aleatorio(-18, 18);
-        el.animate(
-          [
-            { transform: 'translateY(0) rotate(' + giro + 'deg) scale(0.3)', opacity: 0 },
-            { transform: 'translateY(-14px) rotate(' + giro + 'deg) scale(1.25)', opacity: 1, offset: 0.25 },
-            { transform: 'translateY(-60px) rotate(' + giro + 'deg) scale(1)', opacity: 0 }
-          ],
-          { duration: aleatorio(650, 950), easing: 'ease-out' }
-        ).onfinish = function () { el.remove(); };
-      }
-    }
 
     // ---------- Efeito ----------
 
@@ -448,7 +459,6 @@
         tocar(somZip, nivel);
         if (nivel === NIVEIS) tocar(somCompactado);
       }
-      gibi();
       try { if (navigator.vibrate) navigator.vibrate(voltando ? [15, 30, 15] : 12); } catch (e) {}
     }
 
@@ -491,7 +501,7 @@
       e.stopPropagation();
       fraseOvo++;
       ovoTxt.textContent = FRASES_OVO[fraseOvo % FRASES_OVO.length];
-      tocar(apito);
+      tocar(bobagem);
       if (ovoImg.animate && !reduzMovimento) {
         ovoImg.animate(
           [
